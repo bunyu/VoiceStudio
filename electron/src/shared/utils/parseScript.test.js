@@ -121,3 +121,41 @@ describe('parseTaggedScript — [Name] tagged scripts (#487)', () => {
     ]);
   });
 });
+
+describe('parseScript — French', () => {
+  const has = (r, speaker, text) => r.some((s) => s.speaker === speaker && s.text === text);
+  it('attributes guillemet dialogue', () => {
+    const r = parseScript('« Bonjour », dit Léa.');
+    expect(has(r, 'Léa', 'Bonjour')).toBe(true);
+  });
+  it('attributes guillemets with a leading tag and an article', () => {
+    const r = parseScript('Le renard demanda : « Où allons-nous ? »');
+    expect(has(r, 'Renard', 'Où allons-nous ?')).toBe(true);
+  });
+  it('attributes a dash-led line with an incise', () => {
+    const r = parseScript('— Où vas-tu ? demanda Tom.');
+    expect(has(r, 'Tom', 'Où vas-tu ?')).toBe(true);
+  });
+  it('keeps dialogue on both sides of a mid-line incise', () => {
+    const r = parseScript('— Viens, dit Zoé, on y va !');
+    expect(has(r, 'Zoé', 'Viens,')).toBe(true);
+    expect(has(r, 'Zoé', 'on y va !')).toBe(true);
+  });
+  it('knows French speech verbs and elided articles', () => {
+    for (const verb of ['répondit', 'murmura', 'chuchota', 'cria', "s'exclama", 'ajouta', 'reprit']) {
+      const r = parseScript(`« Oui », ${verb} l'ours.`);
+      expect(has(r, 'Ours', 'Oui')).toBe(true);
+    }
+  });
+  it('reads accented screenplay names', () => {
+    expect(parseScript('Léa: Bonjour.')).toEqual([{ speaker: 'Léa', text: 'Bonjour.' }]);
+  });
+  it('title-cases accented names', () => {
+    expect(normalizeSpeaker('élodie')).toBe('Élodie');
+    expect(normalizeSpeaker('la sorcière')).toBe('Sorcière');
+  });
+  it('an unattributed dash line goes to the Narrator', () => {
+    const r = parseScript('— Bonjour !');
+    expect(has(r, 'Narrator', 'Bonjour !')).toBe(true);
+  });
+});
