@@ -246,3 +246,63 @@ describe('stale blank-window probes', () => {
     }
   });
 });
+
+describe('slow first loads', () => {
+  const setup = (probe: () => Promise<unknown>, isLoading = () => false) => {
+    const contents = Object.assign(new EventEmitter(), {
+      isDestroyed: () => false,
+      isLoading,
+      executeJavaScript: vi.fn(probe),
+    });
+    const loadURL = vi.fn(async (url: string) => {
+      if (url.startsWith('app://')) contents.emit('did-navigate', {}, url);
+    });
+    const win = Object.assign(new EventEmitter(), {
+      isDestroyed: () => false,
+      webContents: contents,
+      loadURL,
+    });
+    const stop = installBlankWindowGuard(win as never, 'app://voicestudio/index.html', 'en-US');
+    return { loadURL, stop };
+  };
+
+  it('waits instead of reloading while the page is still loading', async () => {
+    vi.useFakeTimers();
+    const { loadURL, stop } = setup(async () => 'loading');
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(loadURL).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('waits while Electron reports the document is loading', async () => {
+    vi.useFakeTimers();
+    const { loadURL, stop } = setup(async () => false, () => true);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(loadURL).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('treats a probe the busy page cannot answer as not yet loaded', async () => {
+    vi.useFakeTimers();
+    const { loadURL, stop } = setup(() => new Promise(() => {}));
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(loadURL).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('still recovers a load that never finishes after the patience limit', async () => {
+    vi.useFakeTimers();
+    const { loadURL, stop } = setup(async () => 'loading');
+    await vi.advanceTimersByTimeAsync(6 * 60_000);
+    expect(loadURL).toHaveBeenCalled();
+    stop();
+  });
+
+  it('reloads a page that finished loading but drew nothing', async () => {
+    vi.useFakeTimers();
+    const { loadURL, stop } = setup(async () => 'empty');
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(loadURL).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});

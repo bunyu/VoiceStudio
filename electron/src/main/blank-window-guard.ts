@@ -6,6 +6,10 @@ const RETRY_BASE_MS = 6_000;
 const HEARTBEAT_MS = 30_000;
 const PROBE_TIMEOUT_MS = 4_000;
 const MAX_RELOADS = 3;
+// A page that is still loading (or too busy to answer the probe) is slow, not
+// blank: reloading it would only restart the slow load. On a slow disk the first
+// load can take minutes, so wait this long before treating it as stuck.
+const BUSY_PATIENCE_MS = 5 * 60_000;
 export const BLANK_CACHE_REPAIR_URL = 'app://voicestudio/__renderer-cache-repair';
 
 type FallbackCopy = { title: string; retry: string };
@@ -68,21 +72,28 @@ export function blankFallbackUrl(locale: string): string {
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 }
 
-async function hasRenderedRoot(win: BrowserWindow): Promise<boolean> {
-  if (win.isDestroyed() || win.webContents.isDestroyed()) return true;
+type RendererState = 'rendered' | 'empty' | 'busy';
+
+async function probeRenderer(win: BrowserWindow): Promise<RendererState> {
+  if (win.isDestroyed() || win.webContents.isDestroyed()) return 'rendered';
+  const contents = win.webContents;
+  if (typeof contents.isLoading === 'function' && contents.isLoading()) return 'busy';
   let timeout: NodeJS.Timeout | undefined;
   try {
-    return await Promise.race([
-      win.webContents.executeJavaScript(
-        "Boolean(document.getElementById('root')?.childElementCount)",
+    const result = await Promise.race([
+      contents.executeJavaScript(
+        "document.getElementById('root')?.childElementCount ? 'rendered' : document.readyState === 'complete' ? 'empty' : 'loading'",
         true,
       ),
-      new Promise<false>((resolve) => {
-        timeout = setTimeout(() => resolve(false), PROBE_TIMEOUT_MS);
+      new Promise<'busy'>((resolve) => {
+        timeout = setTimeout(() => resolve('busy'), PROBE_TIMEOUT_MS);
       }),
     ]);
+    if (result === true || result === 'rendered') return 'rendered';
+    if (result === 'loading' || result === 'busy') return 'busy';
+    return 'empty';
   } catch {
-    return false;
+    return 'empty';
   } finally {
     if (timeout) clearTimeout(timeout);
   }
@@ -100,6 +111,8 @@ export function installBlankWindowGuard(
   const contents = win.webContents;
   let timer: NodeJS.Timeout | undefined;
   let reloads = 0;
+  // When the current page was first seen still loading (0 = not busy).
+  let busySince = 0;
   let stopped = false;
   let showingFallback = false;
   let repairRunning = false;
@@ -133,7 +146,8 @@ export function installBlankWindowGuard(
   const inspect = async () => {
     if (stopped || showingFallback || win.isDestroyed()) return;
     const probed = generation;
-    const rendered = await hasRenderedRoot(win);
+    const state = await probeRenderer(win);
+    const rendered = state === 'rendered';
     if (stopped || win.isDestroyed() || contents.isDestroyed()) return;
     if (probed !== generation) {
       // Stale result from a superseded page. A committed navigation reschedules
@@ -143,9 +157,18 @@ export function installBlankWindowGuard(
     }
     if (rendered) {
       reloads = 0;
+      busySince = 0;
       schedule(HEARTBEAT_MS);
       return;
     }
+    if (state === 'busy') {
+      busySince ||= Date.now();
+      if (Date.now() - busySince < BUSY_PATIENCE_MS) {
+        schedule(RETRY_BASE_MS);
+        return;
+      }
+    }
+    busySince = 0;
     reloads += 1;
     if (reloads <= MAX_RELOADS) {
       console.warn(`[window] empty renderer; reload ${reloads}/${MAX_RELOADS}`);
