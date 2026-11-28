@@ -33,12 +33,11 @@ Read this first in a new session, then the plan. Update it after every task.
 
 - Python: `uv run pytest tests/test_story_writer.py tests/test_story_music.py -q`
 - Frontend: bun was installed with `npm i -g bun`; in PowerShell prepend
-  `$env:Path = "$env:APPDATA
-pm;$env:Path"`. Then in `electron/`:
+  `$env:Path = "$env:APPDATA\npm;$env:Path"` (that is APPDATA backslash npm). Then in `electron/`:
   `bunx vp test --run --config vite.shared.config.ts --pool=threads <files>` for
   `src/shared/**`, and `bunx vp test --run --pool=threads <files>` for renderer tests.
   The default forks pool timed out under load.
-- Locale keys: `scratchpad/add_locale_keys.py`-style insertion; all 22 locales
+- Locale keys: `python docs/superpowers/tools/add_locale_keys.py electron/src/renderer/src/i18n/locales <spec.json>`; all 22 locales
   must get every key (`uv run pytest tests/test_locale_parity.py`).
 
 ## Known limits / decisions made without the owner
