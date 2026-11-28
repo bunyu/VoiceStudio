@@ -932,8 +932,10 @@ export function dismissLongformError(): void {
 function canRetryLongform(session: Session): boolean {
   const failed = session.failedRender;
   return Boolean(
-    !session.active && failed && failed.draft === session.drafts[failed.mode] &&
-      failed.connection === connectionRevision,
+    !session.active &&
+    failed &&
+    failed.draft === session.drafts[failed.mode] &&
+    failed.connection === connectionRevision,
   );
 }
 

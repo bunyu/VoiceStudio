@@ -17,7 +17,9 @@ export interface MusicOption {
 }
 export const MUSIC_DEFAULTS = { gainDb: -18, duck: true, introS: 4, outroS: 5 } as const;
 const clamp = (value: unknown, lo: number, hi: number, fallback: number) =>
-  typeof value === 'number' && Number.isFinite(value) ? Math.min(hi, Math.max(lo, value)) : fallback;
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(hi, Math.max(lo, value))
+    : fallback;
 export function restoreMusic(value: Partial<MusicOption> | null | undefined): MusicOption | null {
   if (typeof value?.path !== 'string' || typeof value.name !== 'string') return null;
   return {

@@ -16,6 +16,9 @@ import { importToText } from '@shared/utils/importStory';
 import { cueSheetFor } from './cue-sheet';
 import { saveLocalFile } from '@/lib/local-export';
 import { StoryEditor } from './story-editor';
+import { StoryAiTools } from './story-ai-tools';
+import { STORY_TEXT_FILE, storyDraftsFromFiles } from './story-batch-import';
+import { projectLibrary } from './project-library';
 import { StoryCast } from './story-cast';
 import { StorySpeed } from './story-speed';
 import { clearedScriptPatch, scriptSize } from './story-clear';
@@ -37,6 +40,8 @@ import {
 import { BookSettings } from './book-settings';
 import { duplicateWords } from './book-options';
 import { useMemo, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { useEngines } from '@/hooks/use-engines';
 import { engineShortName, expressionCaps } from '@/lib/expression';
 import { Link } from '@tanstack/react-router';
@@ -87,6 +92,7 @@ export function LongformPage({ mode }: { mode: Mode }) {
   const languageOptions = useMemo(() => outputLanguageOptions(draft.language), [draft.language]);
   const { data: profiles = [] } = useProfiles();
   const [importing, setImporting] = useState(false);
+  const queryClient = useQueryClient();
   const [localError, setLocalError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [warningsDismissed, setWarningsDismissed] = useState(false);
@@ -173,6 +179,35 @@ export function LongformPage({ mode }: { mode: Mode }) {
       />
     </div>
   );
+  /** Several story files at once: each becomes its own saved Stories project. */
+  const importStoryFiles = async (files: File[]) => {
+    setImporting(true);
+    setLocalError(null);
+    try {
+      const texts = [];
+      for (const file of files) {
+        const text = STORY_TEXT_FILE.test(file.name)
+          ? await readTextFile(file)
+          : await (async () => {
+              const body = new FormData();
+              body.set('file', file);
+              return (
+                await apiJson<{ text: string }>('/audiobook/import', { method: 'POST', body })
+              ).text;
+            })();
+        texts.push({ name: file.name, text });
+      }
+      const drafts = storyDraftsFromFiles(texts);
+      for (const { name, draft: imported } of drafts)
+        await projectLibrary.save(name, 'stories', imported);
+      await queryClient.invalidateQueries({ queryKey: ['longform-projects'] });
+      toast.success(t('stories.batchImported', { count: drafts.length }));
+    } catch (cause) {
+      setLocalError(describeError(cause));
+    } finally {
+      setImporting(false);
+    }
+  };
   const importFile = async (file: File) => {
     const importEpoch = storiesImportEpoch.current;
     setImporting(true);
@@ -397,17 +432,29 @@ export function LongformPage({ mode }: { mode: Mode }) {
                   aria-label={t('audiobook.import')}
                   type="file"
                   accept={
-                    mode === 'stories' ? '.txt,.md,.srt,.vtt,.epub,.pdf' : '.txt,.md,.epub,.pdf'
+                    mode === 'stories'
+                      ? '.txt,.md,.markdown,.srt,.vtt,.epub,.pdf'
+                      : '.txt,.md,.epub,.pdf'
                   }
                   disabled={locked}
+                  multiple={mode === 'stories'}
                   className="sr-only"
                   onChange={(e) => {
-                    const file = e.target.files?.[0];
+                    const files = Array.from(e.target.files || []);
                     e.target.value = '';
-                    if (file) void importFile(file);
+                    if (files.length > 1) void importStoryFiles(files);
+                    else if (files[0]) void importFile(files[0]);
                   }}
                 />
               </label>
+              {mode === 'stories' && (
+                <StoryAiTools
+                  draft={draft}
+                  disabled={locked}
+                  onChange={set}
+                  onBusy={setImporting}
+                />
+              )}
               <Button
                 variant="ghost"
                 size="sm"

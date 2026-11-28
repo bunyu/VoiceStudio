@@ -142,7 +142,15 @@ describe('parseScript — French', () => {
     expect(has(r, 'Zoé', 'on y va !')).toBe(true);
   });
   it('knows French speech verbs and elided articles', () => {
-    for (const verb of ['répondit', 'murmura', 'chuchota', 'cria', "s'exclama", 'ajouta', 'reprit']) {
+    for (const verb of [
+      'répondit',
+      'murmura',
+      'chuchota',
+      'cria',
+      "s'exclama",
+      'ajouta',
+      'reprit',
+    ]) {
       const r = parseScript(`« Oui », ${verb} l'ours.`);
       expect(has(r, 'Ours', 'Oui')).toBe(true);
     }

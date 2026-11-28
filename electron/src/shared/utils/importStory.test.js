@@ -208,7 +208,9 @@ describe('cleanMarkdown', () => {
     expect(cleanMarkdown('A\n\n\n\nB\n')).toBe('A\n\nB');
   });
   it('keeps French punctuation and dialogue dashes', () => {
-    expect(cleanMarkdown('— Bonjour ! dit *Léa*.\n« Salut »')).toBe('— Bonjour ! dit Léa.\n« Salut »');
+    expect(cleanMarkdown('— Bonjour ! dit *Léa*.\n« Salut »')).toBe(
+      '— Bonjour ! dit Léa.\n« Salut »',
+    );
   });
   it('keeps a lone underscore or asterisk in words', () => {
     expect(cleanMarkdown('snake_case and 2 * 3')).toBe('snake_case and 2 * 3');

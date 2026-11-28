@@ -51,7 +51,8 @@ export function MusicSettings({
       }
     }
   };
-  const update = (value: Partial<MusicOption>) => music && onChange(restoreMusic({ ...music, ...value }));
+  const update = (value: Partial<MusicOption>) =>
+    music && onChange(restoreMusic({ ...music, ...value }));
   const seconds = (key: 'introS' | 'outroS', label: string) => (
     <label className="block space-y-1 text-xs text-muted-foreground">
       {label}
@@ -68,7 +69,11 @@ export function MusicSettings({
     </label>
   );
   return (
-    <SettingsSection title={t('audiobook.music')} icon={MusicIcon} meta={music?.name ?? t('audiobook.music_none')}>
+    <SettingsSection
+      title={t('audiobook.music')}
+      icon={MusicIcon}
+      meta={music?.name ?? t('audiobook.music_none')}
+    >
       <p className="text-xs text-muted-foreground">{t('audiobook.music_help')}</p>
       <input
         ref={input}
@@ -84,7 +89,12 @@ export function MusicSettings({
       />
       {music && <p className="break-all text-xs text-muted-foreground">{music.name}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" disabled={disabled} onClick={() => input.current?.click()}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={disabled}
+          onClick={() => input.current?.click()}
+        >
           <MusicIcon />
           {t(music ? 'audiobook.music_replace' : 'audiobook.music_add')}
         </Button>
