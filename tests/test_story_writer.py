@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 
 import pytest
 from fastapi import HTTPException
@@ -56,6 +57,20 @@ def test_untagged_and_unknown_lines_are_errors():
 
 def test_inline_markers_are_not_speakers():
     assert sw.validate_tagged_script("[Narrator] Wait [pause 500ms] [emotion:sad] now", set()) == []
+
+
+def test_a_marker_only_line_is_allowed():
+    assert sw.validate_tagged_script("[Narrator] One.\n[pause]\n[Narrator] Two.", set()) == []
+    assert sw.validate_tagged_script("[pause]", set()) == ["the script has no spoken lines"]
+
+
+def test_sample_stories_are_valid_scripts():
+    import glob
+    paths = glob.glob(os.path.join(os.path.dirname(__file__), "..", "samples", "stories", "*", "*.md"))
+    assert len(paths) >= 6
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            assert sw.validate_tagged_script(fh.read(), None) == [], path
 
 
 def test_empty_script_is_an_error():

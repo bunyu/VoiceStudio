@@ -113,6 +113,8 @@ def validate_tagged_script(script: str, names: Optional[set[str]]) -> list[str]:
             continue
         m = _TAG_LINE.match(line)
         speaker = _speaker(m.group(1)) if m else None
+        if speaker is None and not _ANY_TAG.sub("", line).strip():
+            continue  # a marker-only line ("[pause]") belongs to the line before
         if speaker is None:
             errors.append(f"line {n} does not start with a [Name] tag: {line[:60]!r}")
             continue
