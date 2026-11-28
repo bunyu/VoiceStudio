@@ -102,7 +102,8 @@ in upstream VoiceStudio; see [all guides](docs/README.md).
 ## License & responsible use
 
 Built on [VoiceStudio](https://github.com/debpalash/VoiceStudio) by its
-maintainers and contributors. Voices and models come from their own authors; see
+maintainers and contributors (upstream community:
+[Discord](https://discord.gg/bzQavDfVV9)). Voices and models come from their own authors; see
 [model credits](docs/model-credits.md). Licensed under the
 [GNU AGPL-3.0](LICENSE), like upstream. Only clone a voice you have permission
 to use.
