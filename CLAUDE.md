@@ -17,6 +17,9 @@ Push only to `fork`, and only when the owner asks.
 - **Working style:** if the owner doesn't answer a question, continue with the
   proposed default and note it in `HANDOFF.md`. Commits carry only the git
   identity (no agent trailers).
+- **Tests:** do not run tests for README or docs-only changes (owner rule, 2026-11-28).
+  Run Python with `uv run --no-sync ...`: plain `uv run` re-syncs `.venv` to `uv.lock` and
+  replaces the CUDA 12.6 PyTorch overlay this PC's GTX 1060 needs.
 - **This machine:** bun comes from `npm i -g bun`. In PowerShell prepend
   `$env:Path = "$env:APPDATA\npm;$env:Path"`, then run Vitest with `--pool=threads`.
   `ruff` and `gh` are not installed.

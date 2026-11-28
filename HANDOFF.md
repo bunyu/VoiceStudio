@@ -77,6 +77,9 @@ Read this first in a new session (it lives at the repo top level), then the plan
   `electron/src/main/blank-window-guard.ts`: wait up to 5 min while loading/busy; reload only a
   finished-but-empty page. Verified with `bun run start`: the setup wizard renders.
 - Daily use on this PC: `bun run build` once (≈4 min), then `bun run start`.
+- **Never plain `uv run`**: it re-syncs `.venv` to the lock and swaps the cu126 PyTorch back to
+  cu128 (almost happened 2026-11-28). Use `uv run --no-sync ...`; `bun run setup:api` restores it.
+- Owner rule: no test runs for README or docs-only changes.
 - Windows installer: `.github/workflows/fork-windows-installer.yml` builds on every push to
   `feat/story-studio` (artifact `VoiceStudio-StoryStudio-windows-x64`), no update feed.
 - Backend startup takes ~4 min on the HDD. Suggested to the owner: Defender exclusions for `.venv`,
