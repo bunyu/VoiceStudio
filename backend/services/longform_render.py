@@ -833,6 +833,86 @@ def validate_cover_image(path: Optional[str]) -> bool:
 
 # ── Render command ──────────────────────────────────────────────────────────
 
+@dataclass(frozen=True)
+class MusicBed:
+    """A music file played under the narration of a finished render.
+
+    ``total_s`` is the narration length; the music plays alone for ``intro_s``
+    before it and ``outro_s`` after it, fading in and out, and (``duck``) drops
+    under the voice while someone speaks.
+    """
+
+    path: str
+    total_s: float
+    gain_db: float = -18.0
+    duck: bool = True
+    intro_s: float = 4.0
+    outro_s: float = 5.0
+
+    @classmethod
+    def clamped(cls, *, path: str, total_s: float, gain_db: float = -18.0,
+                duck: bool = True, intro_s: float = 4.0, outro_s: float = 5.0) -> "MusicBed":
+        """Build from user values, held to gain −40…0 dB and 0–30 s padding."""
+        def _clamp(v, lo, hi, default):
+            try:
+                v = float(v)
+            except (TypeError, ValueError):
+                return default
+            return default if not math.isfinite(v) else min(hi, max(lo, v))
+        return cls(path=path, total_s=max(0.0, float(total_s)),
+                   gain_db=_clamp(gain_db, -40.0, 0.0, -18.0), duck=bool(duck),
+                   intro_s=_clamp(intro_s, 0.0, 30.0, 4.0),
+                   outro_s=_clamp(outro_s, 0.0, 30.0, 5.0))
+
+
+#: Music fades in over this long (capped by the whole program length).
+_MUSIC_FADE_IN_S = 1.5
+
+
+def pad_chapters(chapters: list[tuple[str, int]], intro_s: float,
+                 outro_s: float) -> list[tuple[str, int]]:
+    """Chapter ``(title, duration_ms)`` rows for a render with a music intro and
+    outro: the first chapter absorbs the intro and the last the outro, so every
+    later marker moves by the intro and the table still covers the whole file."""
+    if not chapters:
+        return []
+    rows = [(title, int(ms)) for title, ms in chapters]
+    first_title, first_ms = rows[0]
+    rows[0] = (first_title, first_ms + round(intro_s * 1000))
+    last_title, last_ms = rows[-1]
+    rows[-1] = (last_title, last_ms + round(outro_s * 1000))
+    return rows
+
+
+def _music_graph(music: MusicBed, music_index: int, loudness_filter: Optional[str]) -> str:
+    """filter_complex mixing input 0 (narration) with the looped music input."""
+    fmt = "aformat=sample_rates=48000:channel_layouts=stereo"
+    intro_ms = round(music.intro_s * 1000)
+    total = music.intro_s + music.total_s + music.outro_s
+    speech = [fmt]
+    if intro_ms:
+        speech.append(f"adelay={intro_ms}|{intro_ms}")
+    if music.outro_s:
+        speech.append(f"apad=pad_dur={music.outro_s:.3f}")
+    bed = [fmt, f"volume={music.gain_db:.1f}dB", f"atrim=0:{total:.3f}",
+           f"afade=t=in:d={min(_MUSIC_FADE_IN_S, total):.3f}"]
+    if music.outro_s:
+        bed.append(f"afade=t=out:st={total - music.outro_s:.3f}:d={music.outro_s:.3f}")
+    parts = []
+    if music.duck:
+        parts.append(f"[0:a]{','.join(speech)},asplit=2[sp][key]")
+        parts.append(f"[{music_index}:a]{','.join(bed)}[bed]")
+        parts.append("[bed][key]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bd]")
+        mix_in = "[sp][bd]"
+    else:
+        parts.append(f"[0:a]{','.join(speech)}[sp]")
+        parts.append(f"[{music_index}:a]{','.join(bed)}[bd]")
+        mix_in = "[sp][bd]"
+    tail = f",{loudness_filter}" if loudness_filter else ""
+    parts.append(f"{mix_in}amix=inputs=2:duration=first:normalize=0{tail}[out]")
+    return ";".join(parts)
+
+
 def build_render_cmd(
     ffmpeg: str,
     concat_list_path: str,
@@ -844,6 +924,7 @@ def build_render_cmd(
     cover_path: Optional[str] = None,
     loudness: Optional[str] = None,
     measured: Optional[MeasuredLoudness] = None,
+    music: Optional[MusicBed] = None,
 ) -> list[str]:
     """Pure argv for muxing chapter WAVs + FFMETADATA into a tagged,
     chapter-marked audio file.
@@ -871,16 +952,26 @@ def build_render_cmd(
     ]
     if embed_cover:
         cmd += ["-i", str(cover_path)]
-
-    cmd += ["-map", "0:a", "-map_metadata", "1"]
-    if embed_cover:
-        cmd += ["-map", "2:v", "-disposition:v", "attached_pic"]
+    music_index = 3 if embed_cover else 2
+    if music is not None:
+        # Looped so a short track covers a long story; atrim in the graph cuts it.
+        cmd += ["-stream_loop", "-1", "-i", str(music.path)]
 
     # Two-pass apply when measured values are present; else single-pass. Both
     # return None for a non-preset loudness, so the `if filt:` guard below
-    # gives an off-render no -af (byte-identical to today).
+    # gives an off-render no -af (byte-identical to today). With music the
+    # measured values describe the narration alone, which leads the mix.
     filt = build_loudnorm_apply_filter(loudness, measured) if measured is not None else build_loudnorm_filter(loudness)
-    if filt:
+
+    if music is not None:
+        cmd += ["-filter_complex", _music_graph(music, music_index, filt),
+                "-map", "[out]", "-map_metadata", "1"]
+    else:
+        cmd += ["-map", "0:a", "-map_metadata", "1"]
+    if embed_cover:
+        cmd += ["-map", "2:v", "-disposition:v", "attached_pic"]
+
+    if filt and music is None:
         cmd += ["-af", filt]
 
     if is_mp3:

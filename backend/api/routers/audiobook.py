@@ -51,9 +51,11 @@ from services.longform_render import (
     CacheLease,
     LONGFORM_CACHE_SUBDIR,
     LOUDNESS_PRESETS,
+    MusicBed,
     build_concat_list,
     build_ffmetadata,
     build_render_cmd,
+    pad_chapters,
     prune_cache_dir,
     write_lf_text,
 )
@@ -95,6 +97,61 @@ def _safe_cover_path(cover_path: str | None) -> str | None:
     if os.path.commonpath([real, cover_dir]) != cover_dir:
         return None
     return real if os.path.isfile(real) else None
+
+
+# Story music beds (/stories/music) — same confinement as covers: a generated
+# name inside OUTPUTS_DIR/story_music, rebuilt from the basename alone.
+_MUSIC_EXTS = (".mp3", ".wav", ".m4a", ".ogg", ".flac")
+_MUSIC_MAX_BYTES = 50 * 1024 * 1024
+_MUSIC_NAME_RE = re.compile(r"^[0-9a-f]{12}\.(?:mp3|wav|m4a|ogg|flac)$")
+
+
+def _safe_music_path(music_path: str | None) -> str | None:
+    """The real path of an uploaded music file, or None when the path is not one
+    ``/stories/music`` could have produced or the file is gone."""
+    if not music_path:
+        return None
+    from core.config import OUTPUTS_DIR
+    name = os.path.basename(music_path)
+    if not _MUSIC_NAME_RE.match(name):
+        return None
+    music_dir = os.path.realpath(os.path.join(OUTPUTS_DIR, "story_music"))
+    real = os.path.realpath(os.path.join(music_dir, name))
+    if os.path.commonpath([real, music_dir]) != music_dir:
+        return None
+    return real if os.path.isfile(real) else None
+
+
+class MusicMixin(BaseModel):
+    """Optional music bed under a story or audiobook (absent = today's render)."""
+    music_path: str | None = None
+    music_gain_db: float = -18.0
+    music_duck: bool = True
+    music_intro_s: float = 4.0
+    music_outro_s: float = 5.0
+
+
+def _music_opts(req: MusicMixin) -> dict | None:
+    """Plain, manifest-safe music settings, or None when no music was chosen."""
+    if not req.music_path:
+        return None
+    return {"path": req.music_path, "gain_db": req.music_gain_db, "duck": req.music_duck,
+            "intro_s": req.music_intro_s, "outro_s": req.music_outro_s}
+
+
+def _music_bed(music: dict | None, chapters_meta) -> MusicBed | None:
+    """The music bed for the final mux, or None for no music. A missing or
+    unconfined file drops the music (logged) instead of failing a finished render."""
+    if not music:
+        return None
+    path = _safe_music_path(music.get("path"))
+    if path is None:
+        logger.warning("story music file is missing or outside story_music; rendering without music")
+        return None
+    return MusicBed.clamped(
+        path=path, total_s=sum(ms for _, ms in chapters_meta) / 1000.0,
+        gain_db=music.get("gain_db", -18.0), duck=music.get("duck", True),
+        intro_s=music.get("intro_s", 4.0), outro_s=music.get("outro_s", 5.0))
 
 
 class ExpressiveMixin(BaseModel):
@@ -242,7 +299,28 @@ async def audiobook_cover(cover: UploadFile = File(...)) -> dict:
     return {"path": path}
 
 
-class AudiobookRequest(ExpressiveMixin):
+@router.post("/stories/music")
+@consumer_generation
+async def stories_music(music: UploadFile = File(...)) -> dict:
+    """Upload a music bed; returns a server-side ``path`` to pass back as
+    ``music_path``. Checked again (confinement + existence) at mux time."""
+    from core.config import OUTPUTS_DIR
+
+    ext = os.path.splitext(music.filename or "")[1].lower()
+    if ext not in _MUSIC_EXTS:
+        raise HTTPException(status_code=400, detail="music must be mp3, wav, m4a, ogg or flac")
+    data = await music.read(_MUSIC_MAX_BYTES + 1)
+    if not data or len(data) > _MUSIC_MAX_BYTES:
+        raise HTTPException(status_code=400, detail="music must be between 1 byte and 50 MB")
+    music_dir = os.path.join(OUTPUTS_DIR, "story_music")
+    os.makedirs(music_dir, exist_ok=True)
+    path = os.path.join(music_dir, f"{uuid.uuid4().hex[:12]}{ext}")
+    with open(path, "wb") as f:
+        f.write(data)
+    return {"path": path}
+
+
+class AudiobookRequest(MusicMixin, ExpressiveMixin):
     text: str
     default_voice: str | None = None   # voice profile id; None = engine default
     language: str | None = None        # None/"Auto" → profile language, else autodetect (#505)
@@ -1110,6 +1188,7 @@ async def _render_longform_sse(
     lexicon: dict | None = None,
     opts: ExpressiveOptions | None = None,
     voice_map: dict | None = None,
+    music: dict | None = None,
     job_type: str = "audiobook",
     job_id: str | None = None,
     resume: bool = False,
@@ -1165,6 +1244,8 @@ async def _render_longform_sse(
                 # #1217: persist the cast map so a resumed render resolves and
                 # caches every [voice:NAME] identically to the interrupted one.
                 "voice_map": voice_map,
+                # Music bed settings (absent = no music) so a resume mixes the same.
+                "music": music,
             },
         ))
     except Exception:  # resume durability is an enhancement; never block the render
@@ -1445,8 +1526,11 @@ async def _render_longform_sse(
             return
 
         yield _emit({"type": "assembling"})
+        bed = _music_bed(music, chapters_meta)
         meta_path = os.path.join(work, "chapters.ffmeta")
-        write_lf_text(meta_path, build_ffmetadata(chapters_meta, global_meta=metadata))
+        marker_rows = (pad_chapters(chapters_meta, bed.intro_s, bed.outro_s)
+                       if bed is not None else chapters_meta)
+        write_lf_text(meta_path, build_ffmetadata(marker_rows, global_meta=metadata))
         concat_path = os.path.join(work, "concat.txt")
         write_lf_text(concat_path, build_concat_list(chapter_files))
         ext = "mp3" if (fmt or "").lower() == "mp3" else "m4b"
@@ -1469,7 +1553,7 @@ async def _render_longform_sse(
             cmd = build_render_cmd(
                 ffmpeg, concat_path, meta_path, out_path,
                 fmt=ext, bitrate=bitrate, cover_path=_safe_cover_path(cover_path),
-                loudness=loudness, measured=measured,
+                loudness=loudness, measured=measured, music=bed,
             )
             try:
                 rc, _, _ = await run_ffmpeg(cmd, job_id=job_id)
@@ -1501,7 +1585,7 @@ async def _render_longform_sse(
                 on_completed()
             except Exception:
                 logger.debug("[%s] previous resume checkpoint cleanup skipped", job_id, exc_info=True)
-        total_s = sum(d for _, d in chapters_meta) / 1000.0
+        total_s = sum(d for _, d in marker_rows) / 1000.0
         done = {"type": "done", "output": out_name,
                 "chapters": len(chapter_files), "duration_s": round(total_s, 2),
                 "cached_chapters": cached_n, "failed_chapters": failed}
@@ -1612,6 +1696,7 @@ async def audiobook_synthesize(req: AudiobookRequest, request: Request = None):
             fmt=req.format, bitrate=req.bitrate,
             loudness=req.loudness, cover_path=req.cover_path, metadata=req.metadata,
             lexicon=req.lexicon, opts=_expressive_opts(req), voice_map=req.voice_map,
+            music=_music_opts(req),
             job_type="audiobook",
             is_disconnected=request.is_disconnected if request is not None else None,
         ),
@@ -1636,7 +1721,7 @@ class LongformChapter(BaseModel):
     spans: list[LongformSpan] = []
 
 
-class LongformRenderRequest(ExpressiveMixin):
+class LongformRenderRequest(MusicMixin, ExpressiveMixin):
     chapters: list[LongformChapter] = []
     default_voice: str | None = None
     language: str | None = None        # None/"Auto" → profile language, else autodetect (#505)
@@ -1679,6 +1764,7 @@ async def longform_render(req: LongformRenderRequest, request: Request = None):
             fmt=req.format, bitrate=req.bitrate,
             loudness=req.loudness, cover_path=req.cover_path, metadata=req.metadata,
             lexicon=req.lexicon, opts=_expressive_opts(req), voice_map=req.voice_map,
+            music=_music_opts(req),
             job_type="story",
             is_disconnected=request.is_disconnected if request is not None else None,
         ),
@@ -1771,6 +1857,7 @@ async def resume_longform(job_id: str, request: Request = None):
             metadata=p.get("metadata"), lexicon=p.get("lexicon"),
             opts=ExpressiveOptions.from_manifest(p.get("expressive")),
             voice_map=p.get("voice_map"),
+            music=p.get("music"),
             job_type=entry["job_type"],
             on_completed=retire_checkpoint,
             is_disconnected=request.is_disconnected if request is not None else None,
