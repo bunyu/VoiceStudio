@@ -167,3 +167,13 @@ describe('parseScript — French', () => {
     expect(has(r, 'Narrator', 'Bonjour !')).toBe(true);
   });
 });
+
+it('keeps chapter headings of a tagged script as their own lines', () => {
+  expect(parseTaggedScript('# One\n[Narrator] Hi.\n[Léa] Hello!\n# Two\n[Léa] Again.')).toEqual([
+    { speaker: 'Narrator', text: '# One' },
+    { speaker: 'Narrator', text: 'Hi.' },
+    { speaker: 'Léa', text: 'Hello!' },
+    { speaker: 'Narrator', text: '# Two' },
+    { speaker: 'Léa', text: 'Again.' },
+  ]);
+});

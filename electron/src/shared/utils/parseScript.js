@@ -137,7 +137,12 @@ export function parseTaggedScript(text) {
 
   for (const line of src.split('\n')) {
     const m = line.match(_SPEAKER_TAG);
-    if (m && _isSpeakerTag(m[1])) {
+    if (/^\s*#[ 	]+\S/.test(line)) {
+      // A chapter heading is its own Narrator line, never part of the dialogue
+      // before it; the speaker after it is whoever the next tag names.
+      flush();
+      out.push({ speaker: 'Narrator', text: line.trim() });
+    } else if (m && _isSpeakerTag(m[1])) {
       flush();
       cur.speaker = normalizeSpeaker(m[1]);
       if (m[2] && m[2].trim()) cur.parts.push(m[2].trim());
