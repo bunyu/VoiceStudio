@@ -184,6 +184,71 @@ export function parseSrt(content) {
   return out.join('\n');
 }
 
+// Markdown → narration text. Line-based, every pattern linear (no nested
+// quantifiers), so a hostile file cannot make the import quadratic.
+const MD_FENCE = /^[ \t]*(?:```|~~~)/;
+const MD_RULE = /^[ \t]*(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
+const MD_IMAGE_LINE = /^[ \t]*!\[[^\]\n]*\]\([^)\n]*\)[ \t]*$/;
+const MD_IMAGE = /!\[[^\]\n]*\]\([^)\n]*\)/g;
+const MD_LINK = /\[([^\]\n]*)\]\([^)\n]*\)/g;
+const MD_H1 = /^[ \t]*#[ \t]+(\S.*)$/;
+const MD_DEEP_HEADING = /^[ \t]*#{2,6}[ \t]+(\S.*)$/;
+const MD_QUOTE = /^[ \t]*(?:>[ \t]?)+/;
+const MD_LIST = /^[ \t]*(?:[-*+]|\d{1,4}[.)])[ \t]+/;
+const MD_BOLD = /(\*\*|__)(\S[^*_\n]*?)\1/g;
+const MD_ITALIC_STAR = /\*(\S[^*\n]*?)\*/g;
+const MD_ITALIC_UNDERSCORE = /(^|[^\p{L}\p{N}_])_(\S[^_\n]*?)_(?![\p{L}\p{N}_])/gu;
+const MD_STRIKE = /~~([^~\n]+)~~/g;
+const MD_CODE = /`([^`\n]*)`/g;
+
+function cleanInline(line) {
+  return line
+    .replace(MD_IMAGE, '')
+    .replace(MD_LINK, '$1')
+    .replace(MD_CODE, '$1')
+    .replace(MD_BOLD, '$2')
+    .replace(MD_STRIKE, '$1')
+    .replace(MD_ITALIC_STAR, (m, inner) => (/\s$/.test(inner) ? m : inner))
+    .replace(MD_ITALIC_UNDERSCORE, (m, pre, inner) => (/\s$/.test(inner) ? m : pre + inner));
+}
+
+/**
+ * Turn a Markdown story (as other AI tools write them) into plain text the
+ * Stories editor can cast: front matter, images, code, rules and emphasis go;
+ * `# ` headings stay as chapters; deeper headings become plain paragraphs.
+ */
+export function cleanMarkdown(text) {
+  let lines = String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n');
+  if (lines[0]?.trim() === '---') {
+    const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
+    if (end > 0) lines = lines.slice(end + 1);
+  }
+  const out = [];
+  let fenced = false;
+  for (const raw of lines) {
+    if (MD_FENCE.test(raw)) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced || MD_RULE.test(raw) || MD_IMAGE_LINE.test(raw)) continue;
+    let line = raw.replace(MD_QUOTE, '');
+    const h1 = MD_H1.exec(line);
+    const deep = MD_DEEP_HEADING.exec(line);
+    if (h1) line = '# ' + cleanInline(h1[1]).trim();
+    else if (deep) line = cleanInline(deep[1]).trim();
+    else line = cleanInline(line.replace(MD_LIST, '')).trimEnd();
+    if (!line.trim()) {
+      if (out.length && out[out.length - 1] !== '') out.push('');
+      continue;
+    }
+    out.push(line.trim() ? line.replace(/^[ \t]+/, '') : line);
+  }
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\n');
+}
+
 /** Convert an imported file's raw content → plain text, by extension. */
 export function importToText(filename, content) {
   const ext = String(filename || '')
@@ -191,6 +256,7 @@ export function importToText(filename, content) {
     .split('.')
     .pop();
   if (ext === 'srt' || ext === 'vtt') return parseSrt(content);
+  if (ext === 'md' || ext === 'markdown') return cleanMarkdown(content);
   // .txt and anything else: use as-is.
   return String(content || '');
 }

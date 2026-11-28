@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSrt, importToText } from './importStory';
+import { parseSrt, importToText, cleanMarkdown } from './importStory';
 
 const SRT = `1
 00:00:01,000 --> 00:00:03,000
@@ -183,5 +183,44 @@ describe('importToText', () => {
       'WEBVTT\n\n00:00:00.160 --> 00:00:02.310 align:start position:0%\nhey<00:00:00.480><c> everyone</c>\n';
     expect(importToText('captions.vtt', vtt)).toBe('hey everyone');
     expect(importToText('captions.VTT', vtt)).toBe('hey everyone');
+  });
+});
+
+describe('cleanMarkdown', () => {
+  it('drops YAML front matter', () => {
+    expect(cleanMarkdown('---\ntitle: x\n---\nHi')).toBe('Hi');
+  });
+  it('keeps the words of emphasis and links', () => {
+    expect(cleanMarkdown('**Bold** and _it_ and [link](http://x) and *one*')).toBe(
+      'Bold and it and link and one',
+    );
+  });
+  it('removes images, code fences and rules', () => {
+    expect(cleanMarkdown('A\n\n![img](a.png)\n\n```\ncode\n```\n\n---\n\nB')).toBe('A\n\nB');
+  });
+  it('unwraps lists and quotes', () => {
+    expect(cleanMarkdown('- one\n* two\n1. three\n> four')).toBe('one\ntwo\nthree\nfour');
+  });
+  it('keeps chapter headings and flattens deeper ones', () => {
+    expect(cleanMarkdown('# Chapter 1\r\n\r\n## Part\r\nText')).toBe('# Chapter 1\n\nPart\nText');
+  });
+  it('collapses runs of blank lines', () => {
+    expect(cleanMarkdown('A\n\n\n\nB\n')).toBe('A\n\nB');
+  });
+  it('keeps French punctuation and dialogue dashes', () => {
+    expect(cleanMarkdown('— Bonjour ! dit *Léa*.\n« Salut »')).toBe('— Bonjour ! dit Léa.\n« Salut »');
+  });
+  it('keeps a lone underscore or asterisk in words', () => {
+    expect(cleanMarkdown('snake_case and 2 * 3')).toBe('snake_case and 2 * 3');
+  });
+});
+
+describe('importToText markdown', () => {
+  it('cleans .md files', () => {
+    expect(importToText('story.md', '**x**')).toBe('x');
+    expect(importToText('story.MARKDOWN', '# T\n_y_')).toBe('# T\ny');
+  });
+  it('leaves .txt untouched', () => {
+    expect(importToText('a.txt', '**x**')).toBe('**x**');
   });
 });
