@@ -66,8 +66,17 @@ Read this first in a new session (it lives at the repo top level), then the plan
   Only terminals opened after that see them. Freed 16 GB on C: (uv/npm/bun/pip caches cleared, ~/.gradle moved).
 - `bun run dev` failed with `spawnSync bun ENOENT` (npm-installed bun has only .cmd/.ps1 shims);
   fixed in `scripts/prepare-dev.mjs` (`bunCommand` uses `npm_execpath`).
-- Backend startup takes ~4 min on the HDD; the window shows "Something went wrong" before it is
-  ready, then **Try again** works. Suggested to the owner: Defender exclusions for `.venv`,
+- GPU: GTX 1060 6GB (Pascal). The bundled CUDA PyTorch has no kernels for it ("no kernel image
+  is available"), so PyTorch engines run on CPU. Untested: whether the OmniVoice GGUF runtime
+  (Vulkan) uses this GPU — worth checking, it would be much faster.
+- "Something went wrong" on launch was the blank-window guard reloading a page that was simply
+  slow to load (HDD + backend reading PyTorch at the same time). Fixed in
+  `electron/src/main/blank-window-guard.ts`: wait up to 5 min while loading/busy; reload only a
+  finished-but-empty page. Verified with `bun run start`: the setup wizard renders.
+- Daily use on this PC: `bun run build` once (≈4 min), then `bun run start`.
+- Windows installer: `.github/workflows/fork-windows-installer.yml` builds on every push to
+  `feat/story-studio` (artifact `VoiceStudio-StoryStudio-windows-x64`), no update feed.
+- Backend startup takes ~4 min on the HDD. Suggested to the owner: Defender exclusions for `.venv`,
   `D:\cache`, `D:\VoiceStudioData` (admin, owner's decision). Owner asked about a single .exe:
   offered to build a Windows installer from the fork; not done yet.
 

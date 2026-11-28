@@ -34,7 +34,12 @@ bun run dev
 ```
 
 `bun run dev` installs the JavaScript and Python dependencies, then opens the
-desktop app. See [Electron setup](electron/README.md) and
+desktop app. On a slow PC (hard disk, 8 GB RAM), build once with `bun run build`
+and then start with **`bun run start`**: it skips the live compiler and opens
+faster. The first start can take a few minutes while the backend loads.
+Prebuilt Windows installers of this fork are produced by the
+[Windows installer workflow](https://github.com/bunyu/VoiceStudio/actions/workflows/fork-windows-installer.yml)
+(open the latest run → Artifacts). See [Electron setup](electron/README.md) and
 [troubleshooting](docs/install/troubleshooting.md) if something goes wrong.
 
 Then:
