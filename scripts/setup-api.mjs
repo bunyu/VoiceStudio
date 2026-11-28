@@ -6,6 +6,9 @@ import { assertSupportedNode } from "../electron/scripts/node-version.mjs";
 import { repairSourceNativeLibraries } from "../electron/scripts/native-compat.mjs";
 import { asciiSafePthFiles } from "../electron/scripts/pth-ascii.mjs";
 import {
+  legacyCudaOverlayArgs,
+  legacyNvidiaCard,
+  requestedTorchVariant,
   selectTorchVariant,
   torchSyncArgs,
   windowsRocmSyncArgs,
@@ -28,6 +31,7 @@ export async function setupApi({
   log = console.log,
   repairNativeLibraries = repairSourceNativeLibraries,
   healPthFiles = asciiSafePthFiles,
+  legacyNvidia = () => legacyNvidiaCard().legacy,
 } = {}) {
   assertSupportedNode(nodeVersion);
   // PyTorch publishes no Intel-Mac wheels, so the locked sync can only fail
@@ -59,11 +63,24 @@ export async function setupApi({
   const syncArgs = windowsRocm
     ? windowsRocmSyncArgs(readFileSync(resolve(root, "uv.lock"), "utf8"))
     : torchSyncArgs(variant);
+  // Pre-Volta NVIDIA cards (GTX 900/1000) get the CUDA 12.6 build on top of the
+  // locked cu128 one, like the packaged app (#4242). An explicit
+  // OMNIVOICE_TORCH_VARIANT=cuda keeps the locked build.
+  const legacyCuda =
+    variant === "cuda" &&
+    !windowsRocm &&
+    requestedTorchVariant(env) === "auto" &&
+    (platform === "win32" || platform === "linux") &&
+    arch === "x64" &&
+    legacyNvidia();
   log(
-    `[setup] PyTorch: ${variant}${variant === "cpu" ? " (GPU acceleration unavailable or disabled; inference will be slower)" : ""}`,
+    `[setup] PyTorch: ${variant}${legacyCuda ? " (CUDA 12.6 build for an older NVIDIA GPU)" : ""}${variant === "cpu" ? " (GPU acceleration unavailable or disabled; inference will be slower)" : ""}`,
   );
   for (const args of [
     ["sync", "--locked", ...syncArgs, ...pythonArgs],
+    ...(legacyCuda
+      ? [legacyCudaOverlayArgs(readFileSync(resolve(root, "pyproject.toml"), "utf8"))]
+      : []),
     ...(windowsRocm
       ? [
           ["run", "--no-sync", "python", "scripts/setup.py", "--windows-prerequisites-only"],

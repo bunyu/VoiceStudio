@@ -202,6 +202,29 @@ export async function selectTorchVariant({
   return (await nvidiaAvailable()) ? 'cuda' : 'cpu';
 }
 
+/**
+ * `uv pip install` arguments for the CUDA 12.6 PyTorch overlay that pre-Volta
+ * NVIDIA cards (GTX 900/1000, #4242) need: the lock's cu128 build has no
+ * sm_50-sm_61 kernels. Versions come from pyproject.toml's torch pins, the same
+ * source the packaged app's LEGACY_CUDA_PINS are checked against.
+ */
+export function legacyCudaOverlayArgs(pyprojectText) {
+  const pins = ['torch', 'torchaudio', 'torchvision'].map((name) => {
+    const match = new RegExp(`"${name}==([^"+]+)"`).exec(pyprojectText);
+    if (!match) throw new Error(`pyproject.toml has no ${name}== pin`);
+    return `${name}==${match[1]}+cu126`;
+  });
+  return [
+    'pip',
+    'install',
+    ...pins,
+    '--extra-index-url',
+    'https://download.pytorch.org/whl/cu126',
+    '--index-strategy',
+    'unsafe-best-match',
+  ];
+}
+
 /** Both variants are frozen in uv.lock; never download CUDA before swapping to CPU. */
 export function torchSyncArgs(variant) {
   return variant === 'cpu' ? ['--no-group', 'cuda', '--group', 'cpu'] : [];

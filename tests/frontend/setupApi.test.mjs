@@ -354,3 +354,49 @@ test("root dev runs the bun that launched it", () => {
   });
   assert.deepEqual(calls, [[exe, "install"]]);
 });
+
+test("source setup gives a pre-Volta NVIDIA card the CUDA 12.6 PyTorch build", async () => {
+  const pyproject = readFileSync(new URL("../../pyproject.toml", import.meta.url), "utf8");
+  const pin = (name) => new RegExp(`"${name}==([^"]+)"`).exec(pyproject)[1];
+  const commands = async (variant, legacy, env = {}) => {
+    const calls = [];
+    await setupApi({
+      env,
+      platform: "win32",
+      arch: "x64",
+      selectVariant: async () => variant,
+      legacyNvidia: () => legacy,
+      log: () => {},
+      repairNativeLibraries: async () => {},
+      healPthFiles: async () => [],
+      run: (cmd, args) => {
+        calls.push(args);
+        return { status: 0 };
+      },
+    });
+    return calls;
+  };
+
+  const legacy = await commands("cuda", true);
+  assert.deepEqual(legacy[1], [
+    "pip",
+    "install",
+    `torch==${pin("torch")}+cu126`,
+    `torchaudio==${pin("torchaudio")}+cu126`,
+    `torchvision==${pin("torchvision")}+cu126`,
+    "--extra-index-url",
+    "https://download.pytorch.org/whl/cu126",
+    "--index-strategy",
+    "unsafe-best-match",
+  ]);
+  assert.equal(legacy[0][0], "sync");
+  assert.equal(legacy[2].at(-1), "scripts/setup.py");
+
+  // Newer cards, CPU setups and an explicit cuda request keep the locked build.
+  for (const calls of [
+    await commands("cuda", false),
+    await commands("cpu", true),
+    await commands("cuda", true, { OMNIVOICE_TORCH_VARIANT: "cuda" }),
+  ])
+    assert.ok(!calls.some((args) => args[0] === "pip"));
+});
