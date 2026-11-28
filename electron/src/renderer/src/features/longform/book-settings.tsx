@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { PipelineFailure } from '@/components/pipeline-failure';
 import { apiJson, describeError } from '@/lib/api/client';
 import { metadataFields, duplicateWords } from './book-options';
+import { MusicSettings } from './music-settings';
 import type { Draft } from './longform-session';
 export function BookSettings({
   draft,
@@ -131,6 +132,12 @@ export function BookSettings({
         </div>
         {error && <PipelineFailure fallback={error} onDismiss={() => setError(null)} />}
       </SettingsSection>
+      <MusicSettings
+        music={draft.music}
+        disabled={disabled}
+        onChange={(music) => onChange({ music })}
+        onBusy={onBusy}
+      />
       <SettingsSection
         title={t('audiobook.loudness')}
         icon={Volume2Icon}

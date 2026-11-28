@@ -5,7 +5,7 @@ import {
 } from '@shared/utils/longformOverrides';
 import { castVoice } from './cast-map';
 import { parseCastNames } from '@shared/utils/audiobookScript';
-import { restoreBookOptions, lexiconMap, type BookOptions } from './book-options';
+import { restoreBookOptions, lexiconMap, musicRequest, type BookOptions } from './book-options';
 import { createCoalescedJsonStorage } from '@shared/utils/coalescedJsonStorage';
 import { Store } from '@tanstack/store';
 import { useStore } from '@tanstack/react-store';
@@ -685,6 +685,7 @@ export function renderBody(mode: Mode, draft: Draft) {
     metadata: { ...draft.metadata, title: draft.title },
     loudness: draft.loudness,
     cover_path: draft.cover?.path ?? null,
+    ...musicRequest(draft.music),
   };
   return mode === 'audiobook'
     ? { ...common, text: draft.script, lexicon: lexiconMap(draft.lexicon) }
