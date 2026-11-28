@@ -102,6 +102,7 @@
 
 - **Dictate & transcribe** — A floating dictation widget and local transcription
 - **Narrate & batch** — Stories, audiobooks and queued jobs
+- **Stories with AI** — Write a story from an idea, import Markdown stories in bulk, cast every speaker and add ducked background music ([guide](docs/stories-ai.md), [sample stories](samples/stories/README.md))
 - **Connect & automate** — Local API, MCP, reusable recipes and watch folders
 
 Start with **VoiceStudio** (default, powered by k2-fsa/OmniVoice), or pick from dozens of other engines in the Model Manager. See the [features & engine catalog](docs/feature-catalog.md).
@@ -501,7 +502,7 @@ Upgrading from 0.5.3 or older (the Tauri app)? [Install the new app separately](
 | Need | Start here |
 |---|---|
 | Setup help | [Troubleshooting](docs/install/troubleshooting.md) · [Model downloads](docs/downloading-models.md) |
-| Guides | [Multi-speaker dubbing](docs/dubbing/multi-speaker-guide.md) · [Expressive speech](docs/expressive-speech.md) · [Exporting dubs](docs/dubbing/export.md) |
+| Guides | [Stories with AI](docs/stories-ai.md) · [Multi-speaker dubbing](docs/dubbing/multi-speaker-guide.md) · [Expressive speech](docs/expressive-speech.md) · [Exporting dubs](docs/dubbing/export.md) |
 | Models & quality | [Engine guides](docs/engines/README.md) · [whisper.cpp ASR](docs/engines/whisper-cpp.md) · [Benchmarks](docs/benchmarks.md) |
 | Integrations | [CLI](docs/install/script.md#terminal-command) · [Local API](docs/speech-platform.md) · [MCP](docs/mcp.md) · [Examples](examples/README.md) |
 | Phone apps | [iOS and Android](docs/mobile.md) |

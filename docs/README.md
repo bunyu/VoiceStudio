@@ -9,7 +9,7 @@
 | Models and hardware | [Engine guides](engines/README.md) · [Model downloads](downloading-models.md) |
 | Speech and cloning | [Voice design](voice-design.md) · [Expressive speech](expressive-speech.md) · [Audio quality](audio-quality.md) |
 | Dubbing | [Multi-speaker guide](dubbing/multi-speaker-guide.md) · [Translation](dubbing/translation-engines.md) · [Exports](dubbing/export.md) |
-| Stories and audiobooks | [Longform guide](electron-longform.md) · [Projects](electron-projects.md) |
+| Stories and audiobooks | [Longform guide](electron-longform.md) · [Stories with AI](stories-ai.md) · [Projects](electron-projects.md) |
 | Voices and sharing | [Gallery](electron-gallery.md) · [Persona format](persona-format.md) · [Network sharing](sharing.md) |
 | Dictation and transcription | [Dictation](features/dictation.md) · [Transcriptions](electron-transcriptions.md) |
 | Automation | [Local API](speech-platform.md) · [MCP](mcp.md) · [Workflows and calls](calls.md) |
