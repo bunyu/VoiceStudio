@@ -1414,6 +1414,8 @@
     "llmskills_direction_parse_name": "दिशा विश्लेषण",
     "llmskills_dictation_refinement_name": "श्रुतलेख सफ़ाई",
     "llmskills_dictation_refinement_desc": "अंतिम श्रुतलेख प्रतिलेखों को साफ़ करता है - पूरक शब्द, स्व-सुधार, विराम चिह्न। बंद: कच्चा प्रतिलेख अपरिवर्तित होकर गुजरता है।",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "{{skill}} के लिए प्रदाता",
     "audio_tools_desc": "मीडिया इंजन (FFmpeg, FFprobe) और वीडियो डाउनलोडर (yt-dlp) ऐप आपके लिए प्रबंधित करता है।",
     "audio_tools_not_found": "उपलब्ध नहीं है",

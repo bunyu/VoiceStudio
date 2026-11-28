@@ -1462,6 +1462,8 @@
     "llmskills_direction_parse_desc": "Turns a natural-language delivery note (\"more urgent, surprised\") into structured voice-direction tokens. Off: a fast keyword heuristic is used instead.",
     "llmskills_dictation_refinement_name": "Dictation cleanup",
     "llmskills_dictation_refinement_desc": "Cleans final dictation transcripts — filler words, self-corrections, punctuation. Off: the raw transcript passes through unchanged.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "Provider for {{skill}}",
     "audio_tools": "Audio tools",
     "audio_tools_desc": "The media engine (FFmpeg, FFprobe) and video downloader (yt-dlp) the app manages for you.",

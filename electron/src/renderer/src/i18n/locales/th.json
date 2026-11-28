@@ -1448,6 +1448,8 @@
     "llmskills_glossary_extract_name": "อภิธานศัพท์แยกอัตโนมัติ",
     "llmskills_direction_parse_desc": "เปลี่ยนบันทึกการส่งมอบเป็นภาษาธรรมชาติ (\"เร่งด่วนมากขึ้น ประหลาดใจ\") ให้เป็นโทเค็นทิศทางเสียงที่มีโครงสร้าง ปิด: ใช้การวิเคราะห์พฤติกรรมคำหลักแบบเร็วแทน",
     "llmskills_dictation_refinement_desc": "ทำความสะอาดสำเนาการเขียนตามคำบอกขั้นสุดท้าย เช่น คำที่เติม การแก้ไขตัวเอง เครื่องหมายวรรคตอน ปิด: การถอดเสียงดิบผ่านโดยไม่มีการเปลี่ยนแปลง",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "audio_tools_not_found": "ไม่สามารถใช้ได้",
     "audio_tools_open": "เปิดเครื่องมือเสียง",
     "remote_backend_confirm_title": "ใช้แบ็กเอนด์ที่ไม่ได้รับการยืนยันใช่ไหม",

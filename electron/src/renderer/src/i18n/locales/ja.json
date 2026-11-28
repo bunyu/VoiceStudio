@@ -1409,6 +1409,8 @@
     "llmskills_direction_parse_name": "方向解析",
     "llmskills_direction_parse_desc": "自然言語の納品書 (「もっと緊急です、驚いています」) を構造化された音声指示トークンに変換します。オフ: 代わりに高速キーワード ヒューリスティックが使用されます。",
     "llmskills_dictation_refinement_desc": "最終的なディクテーションのトランスクリプト (つなぎ言葉、自己修正、句読点) をクリーンアップします。オフ: 生のトランスクリプトは変更されずに通過します。",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "{{skill}} のプロバイダー",
     "audio_tools_desc": "アプリが管理するメディア エンジン (FFmpeg、FFprobe) とビデオ ダウンローダー (yt-dlp)。",
     "audio_tools_not_found": "利用不可",

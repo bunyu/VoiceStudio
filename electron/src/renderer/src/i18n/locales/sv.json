@@ -1412,6 +1412,8 @@
     "llmskills_glossary_extract_desc": "Föreslår projektordlista (namn, platser, återkommande terminologi) från källsegmenten. Av: lägg till ordlista termer manuellt.",
     "llmskills_direction_parse_desc": "Förvandlar en följesedel på naturligt språk (\"mer brådskande, förvånad\") till strukturerade röstriktningspoletter. Av: en snabb sökordsheuristik används istället.",
     "llmskills_dictation_refinement_desc": "Rensar slutliga diktatavskrifter — utfyllnadsord, självkorrigeringar, skiljetecken. Av: den råa utskriften passerar oförändrad.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "Leverantör för {{skill}}",
     "audio_tools_desc": "Mediemotorn (FFmpeg, FFprobe) och videonedladdningsverktyget (yt-dlp) som appen hanterar åt dig.",
     "audio_tools_not_found": "Ej tillgängligt",

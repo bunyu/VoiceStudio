@@ -1414,6 +1414,8 @@
     "llmskills_cinematic_translation_name": "Cinematic 및 자동 맞춤 번역",
     "llmskills_desc": "AI 기반 기능마다 사용할 LLM을 따로 지정하세요. 민감한 작업은 로컬 모델(Ollama/LM Studio)에 두고 무거운 작업은 원격 제공업체에 맡기거나 기능을 완전히 끌 수 있습니다. 끄면 LLM을 설정하지 않은 것과 똑같이 작동하며 해당 기능은 비LLM 경로를 사용합니다.",
     "llmskills_dictation_refinement_desc": "최종 받아쓰기 전사문에서 군더더기 말, 자기 수정, 문장부호를 정리합니다. 끄면 원본 전사문을 그대로 전달합니다.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_dictation_refinement_name": "받아쓰기 정리",
     "llmskills_direction_parse_desc": "자연어로 쓴 연기 지시(\"더 다급하고 놀란 느낌\")를 구조화된 음성 지시 토큰으로 바꿉니다. 끄면 빠른 키워드 추정 방식을 사용합니다.",
     "llmskills_direction_parse_name": "연기 지시 분석",

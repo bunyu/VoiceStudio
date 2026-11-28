@@ -1410,6 +1410,8 @@
     "llmskills_glossary_extract_desc": "Propõe termos do glossário do projeto (nomes, lugares, terminologia recorrente) a partir dos segmentos de origem. Desativado: adicione termos do glossário manualmente.",
     "llmskills_direction_parse_desc": "Transforma uma nota de entrega em linguagem natural (\"mais urgente, surpresa\") em tokens estruturados de direção de voz. Desativado: uma heurística de palavra-chave rápida é usada em seu lugar.",
     "llmskills_dictation_refinement_desc": "Limpa as transcrições finais do ditado – palavras de preenchimento, autocorreções, pontuação. Desligado: a transcrição bruta passa inalterada.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "Provedor de {{skill}}",
     "audio_tools_desc": "O mecanismo de mídia (FFmpeg, FFprobe) e downloader de vídeo (yt-dlp) que o aplicativo gerencia para você.",
     "audio_tools_not_found": "Não disponível",

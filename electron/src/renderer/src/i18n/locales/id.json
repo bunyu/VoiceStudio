@@ -1412,6 +1412,8 @@
     "llmskills_direction_parse_desc": "Mengubah catatan pengiriman dalam bahasa alami (\"lebih mendesak, terkejut\") menjadi token arah suara terstruktur. Mati: heuristik kata kunci cepat digunakan sebagai gantinya.",
     "llmskills_dictation_refinement_name": "Pembersihan dikte",
     "llmskills_dictation_refinement_desc": "Membersihkan transkrip dikte akhir — kata pengisi, koreksi diri, tanda baca. Mati: transkrip mentah diteruskan tanpa perubahan.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "audio_tools_desc": "Mesin media (FFmpeg, FFprobe) dan pengunduh video (yt-dlp) yang dikelola aplikasi untuk Anda.",
     "audio_tools_not_found": "Tidak tersedia",
     "audio_tools_version_unknown": "versi tidak diketahui",

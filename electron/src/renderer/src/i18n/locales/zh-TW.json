@@ -1418,6 +1418,8 @@
     "llmskills_direction_parse_desc": "將自然語言的送貨單（「更緊急、更驚訝」）轉換為結構化語音指示標記。關閉：改為使用快速關鍵字啟發式。",
     "llmskills_dictation_refinement_name": "聽寫清理",
     "llmskills_dictation_refinement_desc": "清理最終的聽寫記錄－填充詞、自我更正、標點符號。關閉：原始轉錄本未改變地通過。",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "{{skill}} 的供應商",
     "audio_tools_desc": "應用程式為您管理媒體引擎（FFmpeg、FFprobe）和影片下載器（yt-dlp）。",
     "audio_tools_not_found": "無法使用",

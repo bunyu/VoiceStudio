@@ -18,6 +18,8 @@ The six consumption points today:
                             taxonomy tokens; /tools/direction + dub generate)
     dictation_refinement  — services/refinement.py (dictation transcript
                             cleanup on finals)
+    story_writer          — services/story_writer.py (Stories: write a story
+                            from an idea, Cast with AI)
 
 Design rules:
 
@@ -78,6 +80,7 @@ _SKILLS: tuple[LLMSkill, ...] = (
     _skill("glossary_extract"),
     _skill("direction_parse"),
     _skill("dictation_refinement"),
+    _skill("story_writer"),
 )
 
 _BY_ID: dict[str, LLMSkill] = {s.id: s for s in _SKILLS}

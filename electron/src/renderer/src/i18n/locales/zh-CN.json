@@ -1265,6 +1265,8 @@
     "llmskills_direction_parse_desc": "把自然语言的演绎说明（“更急迫、惊讶”）转换为结构化的语音指令标记。关闭：改用快速关键词启发式。",
     "llmskills_dictation_refinement_name": "听写清理",
     "llmskills_dictation_refinement_desc": "清理最终听写转录——填充词、自我纠正、标点。关闭：原始转录原样通过。",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "{{skill}} 使用的提供商",
     "audio_tools": "音频工具",
     "audio_tools_desc": "由应用代为管理的媒体引擎（FFmpeg、FFprobe）与视频下载器（yt-dlp）。",

@@ -1412,6 +1412,8 @@
     "llmskills_direction_parse_desc": "Doğal dildeki bir teslimat notunu (\"daha acil, şaşırmış\") yapılandırılmış ses yönlendirme belirteçlerine dönüştürür. Kapalı: Bunun yerine hızlı bir anahtar kelime buluşsal yöntemi kullanılır.",
     "llmskills_dictation_refinement_name": "Dikte temizleme",
     "llmskills_dictation_refinement_desc": "Son dikte metinlerini temizler — dolgu sözcükleri, öz düzeltmeler ve noktalama. Kapalıyken ham metin değiştirilmeden kullanılır.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "{{skill}} sağlayıcısı",
     "audio_tools_desc": "Uygulamanın sizin için yönettiği medya motoru (FFmpeg, FFprobe) ve video indirici (yt-dlp).",
     "audio_tools_not_found": "Müsait değil",

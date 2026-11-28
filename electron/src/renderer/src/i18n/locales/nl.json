@@ -1416,6 +1416,8 @@
     "llmskills_direction_parse_desc": "Verandert een afleverbon in natuurlijke taal (\"dringender, verrast\") in gestructureerde stemrichtingstokens. Uit: in plaats daarvan wordt een snelle trefwoordheuristiek gebruikt.",
     "llmskills_dictation_refinement_name": "Opschonen van dictaten",
     "llmskills_dictation_refinement_desc": "Reinigt de definitieve transcripties van dictaten – opvulwoorden, zelfcorrecties, interpunctie. Uit: het onbewerkte transcript wordt onveranderd doorgegeven.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "Provider voor {{skill}}",
     "audio_tools_desc": "De media-engine (FFmpeg, FFprobe) en video-downloader (yt-dlp) die de app voor u beheert.",
     "audio_tools_not_found": "Niet beschikbaar",

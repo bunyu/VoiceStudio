@@ -1421,6 +1421,8 @@
     "llmskills_direction_parse_desc": "Convierte una nota de entrega en lenguaje natural (\"más urgente, sorprendida\") en tokens estructurados de dirección de voz. Desactivado: en su lugar se utiliza una heurística rápida de palabras clave.",
     "llmskills_dictation_refinement_name": "Limpieza de dictado",
     "llmskills_dictation_refinement_desc": "Limpia las transcripciones finales del dictado: palabras de relleno, autocorrecciones, puntuación. Desactivado: la transcripción sin procesar pasa sin cambios.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "Proveedor de {{skill}}",
     "audio_tools_desc": "El motor de medios (FFmpeg, FFprobe) y el descargador de videos (yt-dlp) que la aplicación administra por usted.",
     "audio_tools_not_found": "No disponible",

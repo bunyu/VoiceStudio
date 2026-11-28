@@ -1428,6 +1428,8 @@
     "llmskills_direction_parse_name": "Analiza kierunku",
     "llmskills_direction_parse_desc": "Zamienia dowód dostawy w języku naturalnym („pilniejszy, zaskoczony”) w ustrukturyzowane żetony wskazówek głosowych. Wyłączone: zamiast tego używana jest heurystyka szybkiego słowa kluczowego.",
     "llmskills_dictation_refinement_desc": "Czyści ostateczne transkrypcje dyktanda — słowa uzupełniające, autokorekty, interpunkcję. Wyłączone: surowy transkrypt przechodzi bez zmian.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "audio_tools_desc": "Silnik multimediów (FFmpeg, FFprobe) i narzędzie do pobierania wideo (yt-dlp), którymi aplikacja zarządza za Ciebie.",
     "audio_tools_version_unknown": "wersja nieznana",
     "audio_tools_bundle_done": "Gotowy silnik multimediów w pakiecie.",

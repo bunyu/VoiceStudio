@@ -1410,6 +1410,8 @@
     "llmskills_direction_parse_desc": "Wandelt einen Lieferschein in natürlicher Sprache („dringlicher, überraschter“) in strukturierte Sprachanweisungen-Tokens um. Aus: Stattdessen wird eine schnelle Schlüsselwortheuristik verwendet.",
     "llmskills_dictation_refinement_name": "Diktatbereinigung",
     "llmskills_dictation_refinement_desc": "Bereinigt endgültige Diktattranskripte – Füllwörter, Selbstkorrekturen, Zeichensetzung. Aus: Das Rohtranskript wird unverändert weitergeleitet.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "audio_tools_desc": "Die Medien-Engine (FFmpeg, FFprobe) und der Video-Downloader (yt-dlp) verwaltet die App für Sie.",
     "audio_tools_not_found": "Nicht verfügbar",
     "audio_tools_version_unknown": "Version unbekannt",

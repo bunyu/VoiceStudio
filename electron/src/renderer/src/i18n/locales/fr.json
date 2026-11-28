@@ -1419,6 +1419,8 @@
     "llmskills_direction_parse_desc": "Transforme un bon de livraison en langage naturel (« plus urgent, surpris ») en jetons de direction vocale structurés. Désactivé : une heuristique de mot clé rapide est utilisée à la place.",
     "llmskills_dictation_refinement_name": "Nettoyage de la dictée",
     "llmskills_dictation_refinement_desc": "Nettoie les transcriptions finales de la dictée : mots de remplissage, autocorrections, ponctuation. Désactivé : la transcription brute est transmise sans modification.",
+    "llmskills_story_writer_name": "Écriture d'histoires",
+    "llmskills_story_writer_desc": "Écrit une histoire à partir de votre idée et indique qui dit chaque réplique (Histoires → Écrire avec l'IA, Distribuer avec l'IA). Seule l'idée ou le texte de l'histoire est envoyé, quand vous cliquez. Désactivé : ces boutons expliquent comment l'activer.",
     "llmskills_route_for": "Fournisseur pour {{skill}}",
     "audio_tools_desc": "Le moteur multimédia (FFmpeg, FFprobe) et le téléchargeur de vidéos (yt-dlp) que l'application gère pour vous.",
     "audio_tools_not_found": "Pas disponible",

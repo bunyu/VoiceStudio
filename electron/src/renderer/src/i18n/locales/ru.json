@@ -1430,6 +1430,8 @@
     "llmskills_direction_parse_desc": "Превращает накладную на естественном языке («более срочное, удивленное») в структурированные токены голосового указания. Выкл.: вместо этого используется быстрая эвристика ключевых слов.",
     "llmskills_dictation_refinement_name": "Очистка под диктовку",
     "llmskills_dictation_refinement_desc": "Чистит стенограммы итогового диктанта — слова-вставки, самоисправления, знаки препинания. Выкл.: необработанный транскрипт проходит без изменений.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "Поставщик для {{skill}}",
     "audio_tools_desc": "Медиа-движок (FFmpeg, FFprobe) и загрузчик видео (yt-dlp), которыми приложение управляет за вас.",
     "audio_tools_not_found": "Нет в наличии",

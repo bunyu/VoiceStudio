@@ -1415,6 +1415,8 @@
     "llmskills_direction_parse_desc": "Biến ghi chú gửi bằng ngôn ngữ tự nhiên (\"khẩn cấp hơn, ngạc nhiên hơn\") thành mã thông báo hướng dẫn bằng giọng nói có cấu trúc. Tắt: phương pháp phỏng đoán từ khóa nhanh được sử dụng thay thế.",
     "llmskills_dictation_refinement_name": "Dọn dẹp chính tả",
     "llmskills_dictation_refinement_desc": "Làm sạch bản ghi chính tả cuối cùng - từ điền, tự sửa, dấu câu. Tắt: bản ghi thô được chuyển qua không thay đổi.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "llmskills_route_for": "Nhà cung cấp cho {{skill}}",
     "audio_tools_not_found": "Không có sẵn",
     "audio_tools_version_unknown": "phiên bản không xác định",

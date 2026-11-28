@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from api.dependencies import consumer_generation, require_consumer_reads_admin_writes
 from fastapi.responses import Response
 
+from services import story_writer
 from services.ffmpeg_utils import find_ffmpeg, spawn_subprocess
 from core.http_headers import content_disposition
 
@@ -88,3 +89,32 @@ async def stories_encode(
                     os.remove(p)
                 except OSError:
                     pass
+
+
+def _story_llm_or_503():
+    llm = story_writer.story_llm()
+    if story_writer.is_off(llm):
+        # The UI maps this to "add an API key in Settings → LLM providers".
+        raise HTTPException(status_code=503, detail="story_writer_unavailable")
+    return llm
+
+
+@router.post("/stories/write")
+@consumer_generation
+async def stories_write(req: story_writer.StoryRequest) -> dict:
+    """Write a new story from an idea with the story_writer LLM skill."""
+    llm = _story_llm_or_503()
+    try:
+        result = await asyncio.to_thread(story_writer.write_story, req, llm)
+    except story_writer.StoryWriteError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)[:300])
+    return result.model_dump()
+
+
+@router.post("/stories/cast")
+@consumer_generation
+async def stories_cast(req: story_writer.CastRequest) -> dict:
+    """Tag an existing story with speakers, never changing its words."""
+    llm = _story_llm_or_503()
+    script, rejected = await asyncio.to_thread(story_writer.cast_story, req.text, req.language, llm)
+    return {"script": script, "rejected_chunks": rejected}

@@ -1444,6 +1444,8 @@
     "llmskills_glossary_extract_name": "معجم الاستخراج التلقائي",
     "llmskills_direction_parse_name": "تحليل الاتجاه",
     "llmskills_dictation_refinement_desc": "ينظف نصوص الإملاء النهائية - كلمات الحشو، والتصحيحات الذاتية، وعلامات الترقيم. إيقاف: يمر النص الأولي دون تغيير.",
+    "llmskills_story_writer_name": "Story writer",
+    "llmskills_story_writer_desc": "Writes a story from your idea and tags who speaks each line (Stories → Write with AI, Cast with AI). Only the idea or story text is sent, when you click. Off: those buttons explain how to turn it on.",
     "audio_tools_desc": "محرك الوسائط (FFmpeg، FFprobe) وأداة تنزيل الفيديو (yt-dlp) يديرهما التطبيق نيابةً عنك.",
     "audio_tools_not_found": "غير متوفر",
     "audio_tools_bundle_updating": "جارٍ تنزيل النسخة المجمعة… {{percent}}%",
