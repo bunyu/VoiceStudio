@@ -15,6 +15,16 @@ export function needsLocalBackendSetup({
   return platform !== "darwin" || arch !== "x64";
 }
 
+/**
+ * The bun that started this script. `bun run` passes its own executable in
+ * npm_execpath; use it so a bun reached only through a shell wrapper (npm's
+ * bun.cmd/bun.ps1 on Windows, which spawnSync cannot run) still works.
+ */
+export function bunCommand(env = process.env) {
+  const path = env.npm_execpath || "";
+  return /(?:^|[\\/])bun(?:\.exe)?$/i.test(path) ? path : "bun";
+}
+
 /** Validate Node before installing dependencies and preparing a local backend. */
 export function prepareDev({
   nodeVersion = process.versions.node,
@@ -33,7 +43,7 @@ export function prepareDev({
   }
 
   for (const args of commands) {
-    const result = run("bun", args, { cwd: root, env, stdio: "inherit" });
+    const result = run(bunCommand(env), args, { cwd: root, env, stdio: "inherit" });
     if (result.error) throw result.error;
     if (result.status !== 0) return result.status ?? 1;
   }

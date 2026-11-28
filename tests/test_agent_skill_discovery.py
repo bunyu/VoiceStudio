@@ -1,9 +1,12 @@
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.mark.skip(reason="fork README (owner, 2026-11-28) does not carry the upstream skills line")
 def test_readme_installs_skills_from_the_canonical_repository() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
 

@@ -1,3 +1,26 @@
+## This fork: Story Studio (owner-set 2026-11-28; overrides the rules below where they conflict)
+
+This checkout is a **personal fork**, `github.com/bunyu/VoiceStudio` (remote `fork`).
+`origin` is upstream `debpalash/VoiceStudio`: fetch from it if useful, **never push to it**.
+Push only to `fork`, and only when the owner asks.
+
+- **Start here:** read `HANDOFF.md` (top level) for the current state, then
+  `docs/superpowers/plans/2026-11-28-story-studio.md`. Update `HANDOFF.md` after each task.
+- **Goal:** children's stories in English and French on the PC (Electron Stories
+  workspace): Write with AI (`story_writer` LLM skill, the owner's API key),
+  bulk Markdown import, French dialogue casting, Cast with AI, music bed, MP3 export.
+  User guide: `docs/stories-ai.md`; samples: `samples/stories/`.
+- **Upstream rules that do not apply here:** iOS/Android parity and the mobile
+  contract, release channels and version bumps, changelog fragments, CLA,
+  bot-review harvesting and PR-queue checks. Keep the code-quality rules (tests,
+  localization through i18n in all 22 locales, no hardcoded CJK, local-first).
+- **Working style:** if the owner doesn't answer a question, continue with the
+  proposed default and note it in `HANDOFF.md`. Commits carry only the git
+  identity (no agent trailers).
+- **This machine:** bun comes from `npm i -g bun`. In PowerShell prepend
+  `$env:Path = "$env:APPDATA\npm;$env:Path"`, then run Vitest with `--pool=threads`.
+  `ruff` and `gh` are not installed.
+
 ## Active desktop: Electron only
 
 Electron (`electron/`) is the only desktop and web UI. The Tauri shell and legacy

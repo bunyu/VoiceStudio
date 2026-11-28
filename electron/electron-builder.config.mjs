@@ -315,5 +315,8 @@ export default {
     },
   },
   ...(packaging.snapcraft ? { snapcraft: packaging.snapcraft } : {}),
-  publish: packaging.publish,
+  // Fork builds (VOICESTUDIO_NO_UPDATES=1) ship no update feed: without
+  // app-update.yml the app reports updates unsupported instead of replacing
+  // itself with an upstream release.
+  publish: process.env.VOICESTUDIO_NO_UPDATES === '1' ? null : packaging.publish,
 };

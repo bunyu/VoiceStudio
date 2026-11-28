@@ -9,6 +9,10 @@ from pathlib import Path
 
 import pytest
 
+# Personal fork (owner, 2026-11-28): README.md is the Story Studio README, not the
+# upstream README these docs/readme/ translations mirror, so their parity checks do not apply.
+pytestmark = pytest.mark.skip(reason="fork README replaces the upstream README the translations mirror")
+
 _ROOT = Path(__file__).resolve().parents[1]
 _TRANSLATIONS = sorted((_ROOT / "docs" / "readme").glob("README_*.md"))
 _TARGET = re.compile(r'(?:src(?:set)?="|href="|\]\()([^")\s]+)')

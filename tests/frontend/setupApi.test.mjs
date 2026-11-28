@@ -8,7 +8,7 @@ import {
   torchSyncArgs,
 } from "../../electron/scripts/torch-variant.mjs";
 import { setupApi } from "../../scripts/setup-api.mjs";
-import { needsLocalBackendSetup, prepareDev } from "../../scripts/prepare-dev.mjs";
+import { bunCommand, needsLocalBackendSetup, prepareDev } from "../../scripts/prepare-dev.mjs";
 import { uvRunArgs } from "../../scripts/dev-backend.mjs";
 
 for (const platform of ["linux", "win32"]) {
@@ -335,4 +335,22 @@ test("setup heals the checkout .venv before every uv call and survives a failed 
     0,
   );
   assert.deepEqual(order, ["heal", "sync", "heal", "run"]);
+});
+
+test("root dev runs the bun that launched it", () => {
+  const exe = String.raw`C:\Users\me\AppData\Roaming\npm\node_modules\bun\bin\bun.exe`;
+  assert.equal(bunCommand({ npm_execpath: exe }), exe);
+  assert.equal(bunCommand({ npm_execpath: "/home/me/.bun/bin/bun" }), "/home/me/.bun/bin/bun");
+  assert.equal(bunCommand({ npm_execpath: "/usr/lib/node_modules/npm/bin/npm-cli.js" }), "bun");
+  assert.equal(bunCommand({}), "bun");
+  const calls = [];
+  prepareDev({
+    env: { npm_execpath: exe, VOICESTUDIO_SKIP_BACKEND: "1" },
+    log() {},
+    run(command, args) {
+      calls.push([command, ...args]);
+      return { status: 0 };
+    },
+  });
+  assert.deepEqual(calls, [[exe, "install"]]);
 });

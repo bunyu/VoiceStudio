@@ -1,6 +1,6 @@
 # Handoff — Story Studio (PC)
 
-Read this first in a new session, then the plan. Update it after every task.
+Read this first in a new session (it lives at the repo top level), then the plan. Update it after every task.
 
 - Spec: `docs/superpowers/specs/2026-11-28-story-studio-design.md` (approved)
 - Plan: `docs/superpowers/plans/2026-11-28-story-studio.md`
@@ -8,9 +8,8 @@ Read this first in a new session, then the plan. Update it after every task.
 - Branch: `feat/story-studio`
 - Owner rules for this work: personal fork, ignore upstream iOS/Android parity;
   if the owner doesn't answer a question, continue with the proposal.
-- **Push target:** `origin` is the UPSTREAM repo (github.com/debpalash/VoiceStudio).
-  Never push there. Push only to the owner's own fork; its URL is not known yet
-  (no `gh` CLI on this machine). Ask the owner for it.
+- **Push target:** remote `fork` = https://github.com/bunyu/VoiceStudio (the owner's fork).
+  `origin` is the UPSTREAM repo (github.com/debpalash/VoiceStudio): never push there.
 
 ## Status
 
@@ -27,15 +26,15 @@ Read this first in a new session, then the plan. Update it after every task.
 | 8 Cast with AI | done | `/stories/cast` → `{script, rejected_chunks}`; button in `story-ai-tools.tsx` |
 | 9 Docs + verify | done | README feature line + Documentation row, `docs/stories-ai.md`, docs index |
 | Samples | done | 3 stories for a boy of 11 (2 EN, 1 FR), 3 for a girl of 8 (1 EN, 2 FR) |
-| Push | blocked | needs the owner's fork URL |
+| Push | done | `git push -u fork feat/story-studio` |
+| README / CLAUDE.md | done | README rewritten for the fork; fork section at the top of CLAUDE.md and AGENTS.md; handoff moved to `HANDOFF.md` |
 
 ## Next steps
 
-1. Owner: give the fork URL → `git remote add fork <url>` → `git push -u fork feat/story-studio`.
-2. Owner: kid-voice test (Task 0), then record the chosen voice here.
-3. Try it in the app (`bun run dev` in `electron/`, backend via the usual launcher):
+1. Owner: kid-voice test (Task 0), then record the chosen voice here.
+2. Try it in the app (`bun run dev` in `electron/`, backend via the usual launcher):
    import `samples/stories/girl-8/*.md`, Auto-cast, add music, export MP3.
-4. Possible follow-ups: shift the synced-text highlight by the music intro; longer
+3. Possible follow-ups: shift the synced-text highlight by the music intro; longer
    AI stories (outline first, then one call per chapter, or send max_tokens).
 
 ## Open questions for the owner (proceed with the default if unanswered)
@@ -57,6 +56,21 @@ Read this first in a new session, then the plan. Update it after every task.
   all 22 locales must get every key (French translated, others English).
 - `ruff` is not installed in the venv; Python lint was not run.
 
+## This PC (owner's machine)
+
+- C: is a 119 GB SSD that was full; D: is a 1 TB **HDD** (slow). 8 GB RAM, i7-6700, CPU backend
+  (`CUDA probe failed`). Defender real-time scanning is on.
+- User env vars (set 2026-11-28) move data and caches to D:: `OMNIVOICE_DATA_DIR=D:\VoiceStudioData\data`,
+  `OMNIVOICE_CACHE_DIR=D:\VoiceStudioData\models`, `UV_CACHE_DIR=D:\cache\uv`, `BUN_INSTALL_CACHE_DIR=D:\cache\bun`,
+  `npm_config_cache=D:\cache\npm`, `PIP_CACHE_DIR=D:\cache\pip`, `GRADLE_USER_HOME=D:\cache\gradle`.
+  Only terminals opened after that see them. Freed 16 GB on C: (uv/npm/bun/pip caches cleared, ~/.gradle moved).
+- `bun run dev` failed with `spawnSync bun ENOENT` (npm-installed bun has only .cmd/.ps1 shims);
+  fixed in `scripts/prepare-dev.mjs` (`bunCommand` uses `npm_execpath`).
+- Backend startup takes ~4 min on the HDD; the window shows "Something went wrong" before it is
+  ready, then **Try again** works. Suggested to the owner: Defender exclusions for `.venv`,
+  `D:\cache`, `D:\VoiceStudioData` (admin, owner's decision). Owner asked about a single .exe:
+  offered to build a Windows installer from the fork; not done yet.
+
 ## Known limits / decisions made without the owner
 
 - Story length capped at 15 minutes: no max_tokens is sent to the provider, and
@@ -74,3 +88,5 @@ Read this first in a new session, then the plan. Update it after every task.
   Green: backend story/music/skills/longform/locale tests, 765 shared + 306 longform
   renderer tests, typecheck, locale:check. Push blocked on the fork URL.
   A one-shot resume job was scheduled for 14:40 (session-only).
+- 2026-11-28: README replaced with a fork README; handoff moved to `HANDOFF.md`;
+  fork section added to CLAUDE.md/AGENTS.md; pushed to `fork` (bunyu/VoiceStudio).

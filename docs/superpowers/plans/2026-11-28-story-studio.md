@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-28-story-studio-design.md`
 
-**Handoff:** `docs/superpowers/HANDOFF-story-studio.md` — update after every task.
+**Handoff:** `HANDOFF.md` — update after every task.
 
 ## Global Constraints
 
